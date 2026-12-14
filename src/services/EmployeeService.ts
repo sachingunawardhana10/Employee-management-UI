@@ -1,50 +1,24 @@
-import axios from 'axios';
+import axios from "axios";
+import type { Employee } from "../types/Employee";
 
-const API_URL = 'http://localhost:8080/api/employees';
+const API_URL = "http://localhost:8081/api/employees";
 
-// GET - Get all employees
-export const getEmployees = async () => {
-  const response = await axios.get(API_URL);
-  return response.data;
+export const getAllEmployees = () => {
+    return axios.get<Employee[]>(API_URL);
 };
 
-// POST - Add employee
-export const addEmployee = async (
-  employee: {
-    firstName: string;
-    lastName: string;
-    email: string;
-  }
-) => {
-  const response = await axios.post(API_URL, employee);
-  return response.data;
+export const getEmployeeById = (id: number) => {
+    return axios.get<Employee>(`${API_URL}/${id}`);
 };
 
-// GET - Get employee by ID
-export const getEmployeeById = async (id: string) => {
-  const response = await axios.get(`${API_URL}/${id}`);
-  return response.data;
+export const createEmployee = (employee: Employee) => {
+    return axios.post<Employee>(API_URL, employee);
 };
 
-// PUT - Update employee
-export const updateEmployee = async (
-  id: string,
-  employee: {
-    firstName: string;
-    lastName: string;
-    email: string;
-  }
-) => {
-  const response = await axios.put(
-    `${API_URL}/${id}`,
-    employee
-  );
-
-  return response.data;
+export const updateEmployee = (id: number, employee: Employee) => {
+    return axios.put<Employee>(`${API_URL}/${id}`, employee);
 };
 
-// DELETE - Delete employee
-export const deleteEmployee = async (id: string) => {
-  const response = await axios.delete(`${API_URL}/${id}`);
-  return response.data;
+export const deleteEmployee = (id: number) => {
+    return axios.delete(`${API_URL}/${id}`);
 };

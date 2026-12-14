@@ -1,166 +1,166 @@
+
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import {
-  useNavigate,
-  useParams
-} from 'react-router-dom';
-
-import {
-  addEmployee,
-  getEmployeeById,
-  updateEmployee
+    createEmployee,
+    getEmployeeById,
+    updateEmployee
 } from '../services/EmployeeService';
 
+import type { Employee } from '../types/Employee';
+
 const AddEmployeeComponent: React.FC = () => {
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+    const [department, setDepartment] = useState('');
+    const [salary, setSalary] = useState('');
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
 
-  const [errorMessage, setErrorMessage] = useState('');
+    const navigate = useNavigate();
+    const { id } = useParams<{ id: string }>();
 
-  const navigate = useNavigate();
+    useEffect(() => {
+        if (id) {
+            const fetchEmployee = async () => {
+                try {
+                    const response = await getEmployeeById(Number(id));
+                    const employee = response.data;
 
-  const { id } = useParams<{ id: string }>();
+                    setFullName(employee.fullName);
+                    setEmail(employee.email);
+                    setPhone(employee.phone);
+                    setDepartment(employee.department);
+                    setSalary(String(employee.salary));
+                } catch (error) {
+                    console.error('Failed to fetch employee:', error);
+                    setErrorMessage('Failed to load employee details.');
+                }
+            };
 
-  useEffect(() => {
+            fetchEmployee();
+        }
+    }, [id]);
 
-    if (id) {
+    const handleSubmit = async (
+        event: React.FormEvent<HTMLFormElement>
+    ) => {
+        event.preventDefault();
+        setErrorMessage('');
 
-      const fetchEmployee = async () => {
+        const employee: Employee = {
+            fullName,
+            email,
+            phone,
+            department,
+            salary: Number(salary)
+        };
 
         try {
-          const employee = await getEmployeeById(id);
+            if (id) {
+                await updateEmployee(Number(id), employee);
+            } else {
+                await createEmployee(employee);
+            }
 
-          setFirstName(employee.firstName);
-          setLastName(employee.lastName);
-          setEmail(employee.email);
-
+            navigate('/');
         } catch (error) {
-          console.error('Failed to fetch employee:', error);
-          setErrorMessage('Failed to load employee details.');
+            console.error('Failed to save employee:', error);
+            setErrorMessage(
+                'An error occurred while saving the employee. Please check the details.'
+            );
         }
-
-      };
-
-      fetchEmployee();
-    }
-
-  }, [id]);
-
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
-
-    event.preventDefault();
-
-    if (!firstName || !lastName || !email) {
-      setErrorMessage('All fields are required!');
-      return;
-    }
-
-    const employee = {
-      firstName,
-      lastName,
-      email
     };
 
-    try {
+    return (
+        <div className="container mt-3">
+            <h3 className="text-primary text-center">
+                {id ? 'Update Employee' : 'Add Employee'}
+            </h3>
 
-      if (id) {
-        await updateEmployee(id, employee);
-      } else {
-        await addEmployee(employee);
-      }
+            {errorMessage && (
+                <div className="alert alert-danger">
+                    {errorMessage}
+                </div>
+            )}
 
-      navigate('/');
+            <form
+                onSubmit={handleSubmit}
+                className="card p-3 shadow"
+            >
+                <div className="form-group mb-3">
+                    <label htmlFor="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        className="form-control"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        required
+                    />
+                </div>
 
-    } catch (error) {
+                <div className="form-group mb-3">
+                    <label htmlFor="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        className="form-control"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </div>
 
-      console.error('Failed to save employee:', error);
+                <div className="form-group mb-3">
+                    <label htmlFor="phone">Phone</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        className="form-control"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        required
+                    />
+                </div>
 
-      setErrorMessage(
-        'An error occurred while saving the employee.'
-      );
-    }
-  };
+                <div className="form-group mb-3">
+                    <label htmlFor="department">Department</label>
+                    <input
+                        type="text"
+                        id="department"
+                        className="form-control"
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        required
+                    />
+                </div>
 
-  return (
+                <div className="form-group mb-3">
+                    <label htmlFor="salary">Salary</label>
+                    <input
+                        type="number"
+                        id="salary"
+                        className="form-control"
+                        value={salary}
+                        onChange={(e) => setSalary(e.target.value)}
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                </div>
 
-    <div className="container mt-3">
-
-      <h3 className="text-primary text-center">
-        {id ? 'Update Employee' : 'Add Employee'}
-      </h3>
-
-      {errorMessage && (
-        <div className="alert alert-danger">
-          {errorMessage}
+                <button
+                    type="submit"
+                    className="btn btn-primary"
+                >
+                    {id ? 'Update Employee' : 'Add Employee'}
+                </button>
+            </form>
         </div>
-      )}
-
-      <form
-        onSubmit={handleSubmit}
-        className="card p-3 shadow"
-      >
-
-        <div className="form-group mb-3">
-
-          <label htmlFor="firstName">First Name</label>
-
-          <input
-            type="text"
-            id="firstName"
-            className="form-control"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            required
-          />
-
-        </div>
-
-        <div className="form-group mb-3">
-
-          <label htmlFor="lastName">Last Name</label>
-
-          <input
-            type="text"
-            id="lastName"
-            className="form-control"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            required
-          />
-
-        </div>
-
-        <div className="form-group mb-3">
-
-          <label htmlFor="email">Email</label>
-
-          <input
-            type="email"
-            id="email"
-            className="form-control"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-
-        </div>
-
-        <button
-          type="submit"
-          className="btn btn-primary"
-        >
-          {id ? 'Update Employee' : 'Add Employee'}
-        </button>
-
-      </form>
-
-    </div>
-
-  );
+    );
 };
 
 export default AddEmployeeComponent;
